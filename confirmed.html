@@ -1,0 +1,97 @@
+<!doctype html>
+<!--
+  The page an agency lands on after clicking a dfriend email link
+  (account confirmation). Supabase redirects the browser here - the
+  project's Auth "Site URL" - with the outcome in the URL fragment:
+    #access_token=...            -> confirmed
+    #error=...&error_description -> e.g. the link expired
+  Published as a static page (GitHub Pages on dfriend-releases). No code
+  runs on a server and nothing is sent anywhere: the fragment never
+  leaves the browser, and the page wipes it from the address bar at once
+  so the sign-in token in it can't be copied or bookmarked.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>dfriend</title>
+<style>
+  :root {
+    --page: #f1efec; --panel: #ffffff; --text: #2f2924; --text2: #6b625a;
+    --accent: #594c41; --ok: #0f6a4d; --okbg: #e3f1ea; --bad: #a1001c; --badbg: #f8e3e6;
+    --border: #d8d1c9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #2f343c; --panel: #3a404a; --text: #f1f3f7; --text2: #c8ced8;
+            --accent: #e3d6c8; --ok: #8fe0bd; --okbg: #2e4a40; --bad: #ffb3bf; --badbg: #553038;
+            --border: #565e6b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+         background: var(--page); color: var(--text);
+         font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; padding: 16px; }
+  .card { width: 100%; max-width: 460px; background: var(--panel); border: 1px solid var(--border);
+          border-radius: 12px; padding: 32px 28px; text-align: center; }
+  .brand { color: var(--accent); font-weight: 700; letter-spacing: .02em; margin: 0 0 20px; }
+  .badge { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px;
+           display: grid; place-items: center; font-size: 34px; font-weight: 700; }
+  .ok .badge { background: var(--okbg); color: var(--ok); }
+  .bad .badge { background: var(--badbg); color: var(--bad); }
+  h1 { font-size: 22px; margin: 0 0 10px; }
+  p { margin: 0 0 12px; color: var(--text2); }
+  .steps { text-align: left; margin: 18px 0 0; padding: 14px 18px 14px 34px;
+           background: var(--page); border-radius: 8px; color: var(--text); }
+  .steps li { margin: 4px 0; }
+  .small { font-size: 13px; margin-top: 20px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="card ok" id="card">
+  <p class="brand">dfriend</p>
+
+  <section id="ok">
+    <div class="badge" aria-hidden="true">&#10003;</div>
+    <h1>Email confirmed</h1>
+    <p>Your dfriend cloud account is ready.</p>
+    <ol class="steps">
+      <li>Go back to dfriend.</li>
+      <li>Open <b>Settings &rsaquo; Cloud sync</b>.</li>
+      <li>Sign in with this email and your password.</li>
+    </ol>
+    <p class="small">You can close this page.</p>
+  </section>
+
+  <section id="bad" hidden>
+    <div class="badge" aria-hidden="true">!</div>
+    <h1>This link didn't work</h1>
+    <p id="reason">The link has expired or was already used.</p>
+    <ol class="steps">
+      <li>Go back to dfriend, <b>Settings &rsaquo; Cloud sync</b>.</li>
+      <li>Type your email and password and click <b>Sign in</b>.</li>
+      <li>If it says the email isn't confirmed, click <b>Resend confirmation email</b>
+          and use the new link.</li>
+    </ol>
+  </section>
+</main>
+<script>
+  (function () {
+    var params = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    var query = new URLSearchParams(location.search);
+    var error = params.get("error") || query.get("error");
+    if (error) {
+      document.getElementById("card").className = "card bad";
+      document.getElementById("ok").hidden = true;
+      document.getElementById("bad").hidden = false;
+      var why = params.get("error_description") || query.get("error_description");
+      if (why) document.getElementById("reason").textContent = why.replace(/\+/g, " ") + ".";
+    }
+    // The fragment can carry a sign-in token: take it out of the address bar.
+    if (location.hash || location.search) {
+      history.replaceState(null, "", location.pathname);
+    }
+  })();
+</script>
+</body>
+</html>
